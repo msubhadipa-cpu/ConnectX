@@ -2,11 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid;
       allow delete: if false;
     }
+
     match /posts/{postId} {
       allow read: if true;
       allow create: if signedIn()
@@ -14,7 +16,15 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 5000;
-      allow update, delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 5000;
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+
       match /likes/{uid} {
         allow read: if true;
         allow create: if signedIn() && request.auth.uid == uid
@@ -22,6 +32,7 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid == uid;
         allow update: if false;
       }
+
       match /comments/{commentId} {
         allow read: if true;
         allow create: if signedIn()
@@ -29,7 +40,14 @@ service cloud.firestore {
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000;
-        allow update, delete: if signedIn() && resource.data.authorId == request.auth.uid;
+        allow update: if signedIn()
+          && resource.data.authorId == request.auth.uid
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
       }
     }
   }
