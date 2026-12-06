@@ -1,53 +1,39 @@
-# ConnectX — social networking MVP
+# ConnectX
 
-ConnectX is a responsive, bilingual (English + Bengali) social web-app starter with a neon-dark identity.
+ConnectX is a bilingual English/Bengali social-network MVP with a modern neon-dark UI.
 
-## Implemented
-- Email/password account creation and sign-in through Firebase Authentication
-- Logout and signed-in user state
-- Live public post feed backed by Cloud Firestore
+## Implemented in this repository
+- Responsive React + Vite frontend
+- English/Bengali language toggle
+- Firebase Email/Password sign-up, sign-in and sign-out UI
+- Firestore live public post feed
 - Create public text posts
-- Per-user likes stored as documents in a post subcollection
-- Comments stored in Firestore and loaded when a post's comments are opened
-- Responsive mobile/desktop UI and English/Bengali toggle
-
-## Not implemented yet
-Private messaging, friends/following, photo/video uploads, Reels, push notifications, voice/video calling, search, and a secure role-based admin dashboard are not implemented. Some navigation labels are placeholders. This MVP is not production-ready until missing features, moderation, abuse controls, privacy review, and security tests are completed.
-
-## Requirements
-- Node.js 20+
-- Firebase project on the Spark (free) plan
+- Like/unlike and comments using Firestore subcollections
+- Starter Firestore security rules
 
 ## Firebase setup
-1. Create a Firebase project.
-2. Authentication → Sign-in method: enable **Email/Password**.
+1. Create a Firebase project using the Spark plan.
+2. Authentication → Sign-in method → enable Email/Password.
 3. Create a Firestore database.
-4. Project settings → Your apps: register a Web App.
-5. Copy the Firebase Web App config into `src/firebase.ts`, replacing the `YOUR_*` placeholders.
-6. Firestore → Rules: publish the rules from `firestore.rules`.
+4. Copy the Firebase Web App config into `src/firebase.ts`.
+5. Publish the repository's `firestore.rules` in Firebase Console → Firestore → Rules.
 
-The Web App config is intended for browser use. Never put service-account JSON or Admin SDK secrets in this repository. Firestore rules are a starter baseline; review and test before inviting real users.
-
-## Run and build
+## Run locally
+Requires Node.js 20+.
 ```bash
 npm install
 npm run dev
+```
+Build:
+```bash
 npm run build
 ```
-Production output: `dist/`.
+Deploy the generated `dist/` folder to Cloudflare Pages Free.
 
-## Free public hosting with Cloudflare Pages
-1. Cloudflare → Workers & Pages → Create → Pages → Connect to Git.
-2. Select `msubhadipa-cpu/ConnectX`.
-3. Production branch: `main`.
-4. Build command: `npm run build`.
-5. Build output directory: `dist`.
-6. Deploy. Cloudflare provides a public `*.pages.dev` address.
+## Not implemented yet
+Password reset, profile editing, friends/following, private posts, real messaging, image/video uploads, Reels, push notifications, WebRTC calls, and secure admin moderation are not implemented. Do not present these as working features.
 
-Keep Firebase billing disabled for a ₹0 budget. Firebase Spark and Cloudflare Free have quotas and feature limits. This MVP uses Authentication and Firestore only; Firebase Storage and Cloud Functions are not required.
+## Free tier
+Cloudflare Pages and Firebase Spark offer free tiers with quotas. Keep Firebase billing disabled for a ₹0 budget. Firebase Storage and some server-side features may require a billing-enabled plan and are intentionally excluded.
 
-## Security and operations
-- Never commit passwords, private API keys, service-account files, or user data.
-- Add your Cloudflare Pages domain to Firebase Authentication authorized domains.
-- Test signup, login, logout, post creation, likes, and comments with two separate accounts.
-- Configure App Check, abuse reporting, moderation, account deletion, and stronger safeguards before public launch.
+Never commit passwords, service-account JSON, private API secrets, or user data.
