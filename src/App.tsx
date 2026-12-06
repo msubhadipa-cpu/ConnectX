@@ -20,7 +20,7 @@ export default function App(){
  const adminAccount=user?.email?.toLowerCase()===ADMIN_EMAIL;
  const admin=adminAccount && user?.emailVerified===true;
  const t=(en:string,b:string)=>bn?b:en;
- useEffect(()=>onAuthStateChanged(auth,u=>{setUser(u);setReady(true);if(!u){setTab("feed");setAdminUnlocked(false);setAdminPassword("");}}),[]);
+ useEffect(()=>onAuthStateChanged(auth,u=>{setUser(u);setReady(true);if(!u){setTab("feed");setAdminUnlocked(false);setAdminPassword("");}else if(u.email?.toLowerCase()===ADMIN_EMAIL&&u.emailVerified){setAdminUnlocked(true);}}),[]);
  useEffect(()=>onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc")),s=>setPosts(s.docs.map(d=>({id:d.id,...d.data()} as Post))),e=>setError(e.message)),[]);
  useEffect(()=>{if(!admin)return;return onSnapshot(collection(db,"users"),s=>setMembers(s.docs.map(d=>({id:d.id,...d.data()} as Member))),e=>setError(e.message));},[admin]);
  useEffect(()=>{if(!user)return;return onSnapshot(doc(db,"users",user.uid),s=>setMyActive(s.exists()?s.data().active!==false:true));},[user]);
