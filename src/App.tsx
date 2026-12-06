@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { auth, db } from "./firebase";
 import { GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, type User } from "firebase/auth";
-import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { ShieldCheck, LogOut, Languages, Search, Heart, MessageCircle, Trash2, Users, LayoutDashboard, Home, Flag, UserCircle, ImagePlus } from "lucide-react";
 
 const ADMIN_EMAIL = "msubhadipa@gmail.com";
@@ -23,10 +23,10 @@ export default function App(){
  useEffect(()=>{if(!user)return;return onSnapshot(doc(db,"users",user.uid),s=>setMyActive(s.exists()?s.data().active!==false:true));},[user]);
  useEffect(()=>onSnapshot(collection(db,"publicProfiles"),s=>setPeople(s.docs.map(d=>({id:d.id,...d.data()} as PublicProfile))),e=>setError(e.message)),[]);
  useEffect(()=>{if(!user)return;return onSnapshot(collection(db,"follows",user.uid,"following"),s=>setFollowing(s.docs.map(d=>d.id)),e=>setError(e.message));},[user]);
- useEffect(()=>{if(!user)return;return onSnapshot(query(collection(db,"friendRequests"),where("recipientId","==",user.uid),where("status","==","pending")),s=>setIncomingRequests(s.docs.map(d=>({id:d.id,...d.data()} as FriendRequest))),e=>setError(e.message));},[user]);
+ useEffect(()=>{if(!user)return;return onSnapshot(query(collection(db,"friendRequests"),where("recipientId","==",user.uid)),s=>setIncomingRequests(s.docs.map(d=>({id:d.id,...d.data()} as FriendRequest)).filter(r=>r.status==="pending")),e=>setError(e.message));},[user]);
  useEffect(()=>{if(!user)return;const stops=posts.map(p=>onSnapshot(collection(db,"posts",p.id,"likes"),s=>setLikes(old=>({...old,[p.id]:s.docs.map(d=>d.id)}))));return()=>stops.forEach(f=>f());},[user,posts]);
  useEffect(()=>{const stops=posts.map(p=>onSnapshot(query(collection(db,"posts",p.id,"comments"),orderBy("createdAt","asc")),s=>setComments(old=>({...old,[p.id]:s.docs.map(d=>({id:d.id,...d.data()} as {id:string;authorName:string;text:string}))}))));return()=>stops.forEach(f=>f());},[posts]);
- async function profile(u:User,n?:string){const displayName=n||u.displayName||u.email?.split("@")[0]||"Member";const photoURL=u.photoURL||"";await setDoc(doc(db,"users",u.uid),{displayName,email:u.email,photoURL,updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,"publicProfiles",u.uid),{displayName,photoURL,bio:"",updatedAt:serverTimestamp()},{merge:true});}
+ async function profile(u:User,n?:string){const displayName=n||u.displayName||u.email?.split("@")[0]||"Member";const photoURL=u.photoURL||"";await setDoc(doc(db,"users",u.uid),{displayName,email:u.email,photoURL,updatedAt:serverTimestamp()},{merge:true});const publicRef=doc(db,"publicProfiles",u.uid);if(!(await getDoc(publicRef)).exists())await setDoc(publicRef,{displayName,photoURL,bio:"",updatedAt:serverTimestamp()});else await setDoc(publicRef,{displayName,photoURL,updatedAt:serverTimestamp()},{merge:true});}
  async function emailAuth(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{let u:User;if(mode==="signup"){const c=await createUserWithEmailAndPassword(auth,email,password);u=c.user;if(name.trim())await updateProfile(u,{displayName:name.trim()});await profile(u,name.trim());}else{u=(await signInWithEmailAndPassword(auth,email,password)).user;await profile(u);}}catch(x){setError(x instanceof Error?x.message:"Authentication failed");}finally{setBusy(false);}}
  async function google(){setBusy(true);setError("");try{const c=await signInWithPopup(auth,new GoogleAuthProvider());await profile(c.user);}catch(x){setError(x instanceof Error?x.message:"Google sign-in failed");}finally{setBusy(false);}}
  async function reset(){if(!email){setError(t("Enter your email first.","আগে ইমেল লিখুন।"));return;}try{await sendPasswordResetEmail(auth,email);setError(t("Password reset email sent.","পাসওয়ার্ড রিসেট ইমেল পাঠানো হয়েছে।"));}catch(x){setError(x instanceof Error?x.message:"Could not send reset email");}}
