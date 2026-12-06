@@ -58,7 +58,7 @@ service cloud.firestore {
     allow update, delete: if admin() || (activeUser() && resource.data.authorId == request.auth.uid);
    }
   }
-  match /reports/{reportId} {
+  match /activityLogs/{logId} {\n   allow create: if activeUser() && request.resource.data.actorId == request.auth.uid\n     && request.resource.data.action is string && request.resource.data.action.size() <= 120\n     && request.resource.data.targetType is string && request.resource.data.details is string;\n   allow read: if admin() || (signedIn() && resource.data.actorId == request.auth.uid);\n   allow update, delete: if false;\n  }\n  match /reports/{reportId} {
    allow create: if activeUser() && request.resource.data.reportedBy == request.auth.uid;
    allow read, update, delete: if admin();
   }
