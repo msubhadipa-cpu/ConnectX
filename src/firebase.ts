@@ -2,15 +2,19 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// Replace these placeholders with your Firebase Web App config.
-// Never put Firebase Admin SDK credentials or private server secrets here.
+// Firebase Web App configuration. These values identify the client app;
+// protect your data with Firebase Authentication and Firestore Security Rules.
 const config = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDnk5iG9zE6geQJGq8VJvN82f32upqh-08",
+  authDomain: "connectx-d4f3f.firebaseapp.com",
+  projectId: "connectx-d4f3f",
+  storageBucket: "connectx-d4f3f.firebasestorage.app",
+  messagingSenderId: "292660845703",
+  appId: "1:292660845703:web:4745d8fb0f6e90b1cc6c22",
+  measurementId: "G-QSX704Z9WD"
 };
-export const firebaseReady = Boolean(config.apiKey && config.apiKey !== "YOUR_API_KEY" && config.projectId !== "YOUR_PROJECT_ID");
-const app = firebaseReady ? initializeApp(config) : null;
-export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
+
+export const firebaseReady = true;
+const app = initializeApp(config);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
