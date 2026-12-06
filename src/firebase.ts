@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 // Firebase Web App configuration. These values identify the client app;
 // protect your data with Firebase Authentication and Firestore Security Rules.
@@ -18,3 +19,4 @@ export const firebaseReady = true;
 const app = initializeApp(config);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
