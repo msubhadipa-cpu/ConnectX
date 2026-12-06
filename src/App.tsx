@@ -5,6 +5,8 @@ import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query,
 import { ShieldCheck, LogOut, Languages, Search, Heart, MessageCircle, Trash2, Users, LayoutDashboard, Home, Flag, UserCircle, ImagePlus } from "lucide-react";
 
 const ADMIN_EMAIL = "msubhadipa@gmail.com";
+// Client-side convenience gate only; not a secure server-side secret.
+const ADMIN_GATE_PASSWORD = "11112222";
 type Post = {id:string;authorId:string;authorName:string;text:string;createdAt?:{toDate?:()=>Date};};
 type Member = {id:string;displayName?:string;email?:string;createdAt?:unknown;active?:boolean;};
 type PublicProfile = {id:string;displayName?:string;photoURL?:string;bio?:string;};
@@ -30,7 +32,7 @@ export default function App(){
  async function emailAuth(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{let u:User;if(mode==="signup"){const c=await createUserWithEmailAndPassword(auth,email,password);u=c.user;if(name.trim())await updateProfile(u,{displayName:name.trim()});await profile(u,name.trim());}else{u=(await signInWithEmailAndPassword(auth,email,password)).user;await profile(u);}}catch(x){setError(x instanceof Error?x.message:"Authentication failed");}finally{setBusy(false);}}
  async function google(){setBusy(true);setError("");try{const c=await signInWithPopup(auth,new GoogleAuthProvider());await profile(c.user);}catch(x){setError(x instanceof Error?x.message:"Google sign-in failed");}finally{setBusy(false);}}
  async function reset(){if(!email){setError(t("Enter your email first.","আগে ইমেল লিখুন।"));return;}try{await sendPasswordResetEmail(auth,email);setError(t("Password reset email sent.","পাসওয়ার্ড রিসেট ইমেল পাঠানো হয়েছে।"));}catch(x){setError(x instanceof Error?x.message:"Could not send reset email");}}
- async function unlockAdmin(e:FormEvent){e.preventDefault();if(!user||!admin)return;setBusy(true);setError("");try{const credential=EmailAuthProvider.credential(ADMIN_EMAIL,adminPassword);await reauthenticateWithCredential(user,credential);setAdminUnlocked(true);setAdminPassword("");setError("");}catch(x){setError("Admin verification failed. Use the Firebase password for the Super Admin account.");}finally{setBusy(false);}}
+ async function unlockAdmin(e:FormEvent){e.preventDefault();if(!user||!admin)return;setBusy(true);setError("");try{if(adminPassword!==ADMIN_GATE_PASSWORD){throw new Error("Incorrect Admin Password.");}setAdminUnlocked(true);setAdminPassword("");setError("");}catch(x){setError(x instanceof Error?x.message:"Admin verification failed.");}finally{setBusy(false);}}
  async function publish(){if(!user||!draft.trim())return;await addDoc(collection(db,"posts"),{authorId:user.uid,authorName:user.displayName||user.email?.split("@")[0]||"Member",text:draft.trim(),createdAt:serverTimestamp()});setDraft("");}
  async function like(p:Post){if(!user)return;const r=doc(db,"posts",p.id,"likes",user.uid);if((likes[p.id]||[]).includes(user.uid))await deleteDoc(r);else await setDoc(r,{userId:user.uid,createdAt:serverTimestamp()});}
  async function comment(p:Post){if(!user||!commentText[p.id]?.trim())return;await addDoc(collection(db,"posts",p.id,"comments"),{authorId:user.uid,authorName:user.displayName||user.email||"Member",text:commentText[p.id].trim(),createdAt:serverTimestamp()});setCommentText(o=>({...o,[p.id]:""}));}
