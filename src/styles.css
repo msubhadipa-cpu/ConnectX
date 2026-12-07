@@ -115,3 +115,8 @@ input:focus,textarea:focus,.search:focus-within{border-color:#5ddfffa8!important
 
 /* ConnectX Admin user management */
 .admin-users .profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.admin-search{max-width:320px;min-width:190px}.admin-member{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #ffffff18}.admin-member .avatar{flex:0 0 42px;overflow:hidden}.admin-member .avatar img{width:100%;height:100%;object-fit:cover}.admin-member-main{display:grid;gap:5px;flex:1;min-width:210px}.admin-member-main small{color:#9ca9c8;overflow-wrap:anywhere}.admin-member-actions{display:flex;gap:7px;flex-wrap:wrap;width:100%;padding-left:54px}.admin-member-actions button{font-size:11px;padding:7px 10px}.admin-member-detail{display:grid;gap:5px;width:100%;margin-left:54px;padding:12px;border:1px solid #67e8f933;border-radius:10px;background:#080e20aa;color:#cbd5e1;font-size:12px;overflow-wrap:anywhere}.admin-member-detail b{color:#7dd3fc}@media(max-width:600px){.admin-member-actions{padding-left:0}.admin-member-detail{margin-left:0}.admin-search{max-width:none;width:100%}}
+
+
+/* Verified account badge */
+.verified-badge{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin-left:5px;color:#22c55e;filter:drop-shadow(0 0 5px #22c55e66)}
+.verified-badge svg{display:block;fill:#22c55e20}
