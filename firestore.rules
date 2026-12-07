@@ -12,7 +12,8 @@ service cloud.firestore {
     function activeUser() {
       return signedIn()
         && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
-          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active != false\n          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.blocked != true);
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active != false
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.blocked != true);
     }
 
     match /users/{uid} {
