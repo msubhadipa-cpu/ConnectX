@@ -43,11 +43,14 @@ service cloud.firestore {
         && request.resource.data.bio.size() <= 160
         && request.resource.data.photoURL is string
         && request.resource.data.photoURL.size() <= 2048;
-      allow update: if activeUser()
-        && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['displayName', 'photoURL', 'bio', 'updatedAt'])
-        && request.resource.data.displayName is string
+      allow update: if (admin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['verified', 'verifiedAt', 'verifiedBy']))
+        || (activeUser()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'photoURL', 'bio', 'updatedAt'])
+          && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 40
         && (!('bio' in request.resource.data)
           || (request.resource.data.bio is string && request.resource.data.bio.size() <= 160))
