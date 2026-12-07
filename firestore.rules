@@ -60,7 +60,7 @@ service cloud.firestore {
     }
 
     match /follows/{uid}/following/{targetUid} {
-      allow read: if signedIn() && (request.auth.uid == uid || request.auth.uid == targetUid || admin());
+      allow read: if signedIn();
       allow create: if activeUser() && request.auth.uid == uid && uid != targetUid
         && request.resource.data.userId == uid && request.resource.data.targetId == targetUid;
       allow delete: if activeUser() && request.auth.uid == uid;
@@ -77,9 +77,14 @@ service cloud.firestore {
         && request.resource.data.recipientId != request.auth.uid
         && request.resource.data.status == 'pending';
       allow update: if activeUser()
-        && resource.data.recipientId == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
-        && request.resource.data.status in ['accepted', 'rejected'];
+        && ((resource.data.recipientId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+          && request.resource.data.status in ['accepted', 'rejected'])
+          || (resource.data.requesterId == request.auth.uid
+            && resource.data.status == 'rejected'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt', 'createdAt', 'requesterName'])
+            && request.resource.data.status == 'pending'));
+
       allow delete: if admin();
     }
 
