@@ -55,7 +55,7 @@ service cloud.firestore {
         && (!('bio' in request.resource.data)
           || (request.resource.data.bio is string && request.resource.data.bio.size() <= 160))
         && (!('photoURL' in request.resource.data)
-          || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2048));
+          || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2048)));
       allow delete: if admin();
     }
 
