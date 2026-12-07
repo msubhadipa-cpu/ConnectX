@@ -123,3 +123,13 @@ input:focus,textarea:focus,.search:focus-within{border-color:#5ddfffa8!important
 
 /* Friends and Explore sections */
 #friends,#explore{scroll-margin-top:90px}.explore-hint{margin:10px 0 4px;color:#9ca9c8;font-size:13px;line-height:1.6}.person-row button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.5)}
+
+
+/* Main navigation moved into the top header */
+header{height:auto;min-height:70px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:10px}
+.top-nav{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:0}
+.top-nav a,.top-nav button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b8b2cf;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:600}
+.top-nav a:hover,.top-nav button:hover,.top-nav .active{background:#9b5cff22;color:#d8c2ff;border-color:#9b5cff35}
+.left{min-width:0}.admin-side-link{width:100%;justify-content:flex-start;margin:8px 0}
+@media(max-width:1050px){header{justify-content:flex-start}.top-nav{order:4;flex-basis:100%;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}.top-nav a,.top-nav button{flex:0 0 auto}.search{flex:1;width:auto;min-width:150px}}
+@media(max-width:640px){header{padding:8px 10px;gap:8px}.top-nav{order:5;flex-basis:calc(100vw - 20px);margin:0 -1px;scrollbar-width:none}.top-nav::-webkit-scrollbar{display:none}.top-nav a,.top-nav button{font-size:11px;padding:7px 9px;min-height:38px}.left{display:none}.search{display:none}}
