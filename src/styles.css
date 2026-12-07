@@ -120,3 +120,6 @@ input:focus,textarea:focus,.search:focus-within{border-color:#5ddfffa8!important
 /* Verified account badge */
 .verified-badge{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin-left:5px;color:#22c55e;filter:drop-shadow(0 0 5px #22c55e66)}
 .verified-badge svg{display:block;fill:#22c55e20}
+
+/* Friends and Explore sections */
+#friends,#explore{scroll-margin-top:90px}.explore-hint{margin:10px 0 4px;color:#9ca9c8;font-size:13px;line-height:1.6}.person-row button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.5)}
