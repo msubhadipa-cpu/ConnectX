@@ -12,14 +12,14 @@ service cloud.firestore {
     function activeUser() {
       return signedIn()
         && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
-          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active != false);
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active != false\n          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.blocked != true);
     }
 
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || admin());
       allow create: if signedIn()
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt', 'createdAt', 'lastActive', 'active', 'blocked', 'verified'])
         && request.resource.data.displayName is string
         && request.resource.data.email is string
         && request.resource.data.photoURL is string;
@@ -27,7 +27,7 @@ service cloud.firestore {
         || (signedIn()
           && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']));
+            .hasOnly(['displayName', 'email', 'photoURL', 'updatedAt', 'lastActive']));
       allow delete: if admin();
     }
 
